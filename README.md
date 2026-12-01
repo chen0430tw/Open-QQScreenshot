@@ -40,6 +40,50 @@ Open-QQScreenshot/
 
 `.rdb` 和 `.tpc` 必须放在 `BinRelease-x64` 的**上一层**，程序会去那里加载界面资源。
 
+### `BinRelease-x64` 文件清单
+
+构建完成后，`BinRelease-x64` 里一共 68 个文件（不算日志）：66 个从 QQ 复制，2 个由本项目生成。
+
+下面的“运行时加载”一栏，是截图界面打开后用进程模块列表实测出来的（Windows 10，QQ NT 9.9.30）。各文件的用途是根据文件名和导入关系推测的，仅供参考。
+
+**本项目生成（2 个，不要从 QQ 复制）**
+
+| 文件 | 说明 |
+|---|---|
+| `OpenQQScreenshot.exe` | 改过导入表的 `QQScreenshot.exe`，这是你要运行的程序 |
+| `OpenCa.dll` | 代理 DLL，替代 `Camera.dll` 中的 `IPCService::Init` |
+
+**截图主体（2 个）**
+
+| 文件 | 运行时加载 | 说明 |
+|---|---|---|
+| `QQScreenshot.exe` | 否 | 原版截图程序，只在构建时作为 `patch_exe.py` 的输入 |
+| `Camera.dll` | 是 | 截图功能本体（截图界面、标注工具、保存等），`OpenCa.dll` 会把 3 个函数转发给它 |
+
+**QQ 框架和第三方库（22 个，运行时都会加载）**
+
+| 文件 | 说明 |
+|---|---|
+| `GF.dll`、`Common.dll`、`AsyncTask.dll` | QQ 的界面框架、通用库和异步任务库，`QQScreenshot.exe` 直接依赖 |
+| `xImage.dll`、`xGraphic32.dll`、`trpc_client.dll` | `Camera.dll` 直接依赖的图像、绘图和 RPC 库 |
+| `arkFS.dll`、`arkGraphic.dll`、`arkImage.dll`、`arkIOStub.dll` | QQ 的 ark 系列库（文件系统、图形、图像、IO） |
+| `jpeg8.dll`、`libpng.dll`、`libimagequant.dll`、`zlib.dll` | 图片编码和压缩 |
+| `libexpat.dll`、`tinyxml.dll` | XML 解析，用于界面布局和配置 |
+| `sqlite.dll`、`libcrypto-1_1-x64.dll` | SQLite 和 OpenSSL |
+| `msvcp140.dll`、`vcruntime140.dll`、`vcruntime140_1.dll`、`vcomp140.dll` | VC++ 2015-2022 运行库（含 OpenMP） |
+
+**运行时没有加载的（42 个）**
+
+| 文件 | 说明 |
+|---|---|
+| `child-ipc-core-x64.dll` | QQ 的 IPC 库。`IPCService::Init` 已被替换，不会再连接 QQ，所以不会加载 |
+| `ucrtbase.dll` | 通用 C 运行库 |
+| `api-ms-win-core-*.dll`（25 个）、`api-ms-win-crt-*.dll`（15 个） | Windows API Set 转发 DLL |
+
+`ucrtbase.dll` 和 `api-ms-win-*.dll` 在 Windows 10/11 上会直接使用系统自带的版本，所以本地这份没有被加载。但在老系统（Windows 7/8.1 没装 UCRT 更新）上可能需要它们，**建议整个文件夹照搬，不要精简**。
+
+QQ 更新后文件名单可能会变。如果运行时提示缺少某个 DLL，去 QQ 新版的 `QQScreenShot\BinRelease-x64` 里找同名文件补上即可。
+
 以上目录结构以 QQ NT 9.9.30 为例。QQ 更新后，导出函数或内部结构可能会变，届时需要重新检查是否还兼容。
 
 ## 构建
