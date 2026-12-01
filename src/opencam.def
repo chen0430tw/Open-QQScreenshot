@@ -1,0 +1,6 @@
+LIBRARY OpenCa
+EXPORTS
+    ?Init@IPCService@@QEAA_NXZ=OC_Init
+    ?GetInstance@IPCService@@SAPEAV1@XZ=Camera.?GetInstance@IPCService@@SAPEAV1@XZ
+    ?Destroy@IPCService@@QEAAXXZ=Camera.?Destroy@IPCService@@QEAAXXZ
+    ?GetGlobalDataUsersDir@Sys@Util@@YA?AVCTXStringW@@XZ=Camera.?GetGlobalDataUsersDir@Sys@Util@@YA?AVCTXStringW@@XZ

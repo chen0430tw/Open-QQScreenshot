@@ -1,0 +1,10 @@
+# QQ / Tencent binaries and resources (not redistributed)
+BinRelease-x64/
+*.rdb
+*.tpc
+
+# build intermediates
+src/*.obj
+src/*.exp
+src/*.lib
+*.log
