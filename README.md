@@ -4,7 +4,14 @@ QQ截图独立版：不用启动 QQ，直接运行 QQ NT 自带的截图工具�
 
 QQ 的截图程序 `QQScreenshot.exe` 启动后会先通过 IPC 连接 QQ 主进程，等 QQ 发出截图命令才开始截图，所以平时没法单独使用。本项目用一个代理 DLL 替掉这层 IPC，让它一启动就直接进入截图。
 
-> 本仓库只包含自己写的源码，**不包含任何腾讯的文件**。QQ 截图的程序和资源需要从你自己安装的 QQ 里复制。
+## 快速开始
+
+1. 下载本仓库：`git clone`，或者在 GitHub 页面点 Code → Download ZIP 后解压。
+2. 双击运行 `BinRelease-x64\OpenQQScreenshot.exe`。
+
+仓库里已经带了构建好的程序和需要的 QQ 截图文件，不用安装 QQ，也不用自己构建。只有改了源码，或者要换成新版 QQ 的文件时，才需要看后面的“构建”和“更换 QQ 版本”两节。
+
+运行环境：64 位 Windows 10/11。
 
 ## 原理
 
@@ -18,35 +25,37 @@ QQ 的截图程序 `QQScreenshot.exe` 启动后会先通过 IPC 连接 QQ 主进
 
 原版的 `QQScreenshot.exe` 和 `Camera.dll` 都不会被修改。
 
-## 准备文件
+## 文件结构
 
-在 QQ NT 的安装目录里找到 `QQScreenShot` 文件夹，例如：
+```
+Open-QQScreenshot/
+├─ BinRelease-x64/          ← 程序目录：QQ 原版截图程序和依赖 DLL，加上本项目生成的 2 个文件
+├─ Config.rdb               ← QQ 原版界面资源
+├─ Default.rdb              ← QQ 原版界面资源
+├─ QQScreenShot.rdb         ← QQ 原版界面资源
+├─ QQScreenShot.tpc         ← QQ 原版资源配置
+└─ src/                     ← 本项目源码
+```
+
+`.rdb` 和 `.tpc` 必须放在 `BinRelease-x64` 的**上一层**，程序会去那里加载界面资源。如果你要把程序挪到别处，请连同这 4 个文件一起搬，并保持这个相对位置。
+
+### 更换 QQ 版本
+
+想换成你自己 QQ 里的版本时，先在 QQ NT 的安装目录里找到 `QQScreenShot` 文件夹，例如：
 
 ```
 C:\Program Files\Tencent\QQNT\versions\<版本号>\resources\app\QQScreenShot\
 ```
 
-把里面的所有内容复制到本仓库根目录，复制完的结构如下：
-
-```
-Open-QQScreenshot/
-├─ BinRelease-x64/          ← 从 QQ 复制（QQScreenshot.exe、Camera.dll 及其依赖 DLL）
-├─ Config.rdb               ← 从 QQ 复制
-├─ Default.rdb              ← 从 QQ 复制
-├─ QQScreenShot.rdb         ← 从 QQ 复制
-├─ QQScreenShot.tpc         ← 从 QQ 复制
-└─ src/                     ← 本仓库源码
-```
-
-`.rdb` 和 `.tpc` 必须放在 `BinRelease-x64` 的**上一层**，程序会去那里加载界面资源。
+把里面的 `BinRelease-x64\` 和 4 个资源文件覆盖到本仓库根目录，再运行一次 `src\build.bat`，重新生成 `OpenCa.dll` 和 `OpenQQScreenshot.exe`。QQ 更新后导出函数或内部结构可能会变，如果新版本跑不起来，先看日志。
 
 ### `BinRelease-x64` 文件清单
 
-构建完成后，`BinRelease-x64` 里一共 68 个文件（不算日志）：66 个从 QQ 复制，2 个由本项目生成。
+`BinRelease-x64` 里一共 68 个文件（不算运行时产生的日志）：66 个是 QQ 原版文件，2 个由本项目生成。
 
-下面的“运行时加载”一栏，是截图界面打开后用进程模块列表实测出来的（Windows 10，QQ NT 9.9.30）。各文件的用途是根据文件名和导入关系推测的，仅供参考。
+下面的“运行时加载”一栏，是截图界面打开后用进程模块列表实测出来的（Windows 10，用的是本仓库附带的这套文件）。各文件的用途是根据文件名和导入关系推测的，仅供参考。
 
-**本项目生成（2 个，不要从 QQ 复制）**
+**本项目生成（2 个，QQ 里没有，由 `src\build.bat` 生成）**
 
 | 文件 | 说明 |
 |---|---|
@@ -82,11 +91,11 @@ Open-QQScreenshot/
 
 `ucrtbase.dll` 和 `api-ms-win-*.dll` 在 Windows 10/11 上会直接使用系统自带的版本，所以本地这份没有被加载。但在老系统（Windows 7/8.1 没装 UCRT 更新）上可能需要它们，**建议整个文件夹照搬，不要精简**。
 
-QQ 更新后文件名单可能会变。如果运行时提示缺少某个 DLL，去 QQ 新版的 `QQScreenShot\BinRelease-x64` 里找同名文件补上即可。
-
-以上目录结构以 QQ NT 9.9.30 为例。QQ 更新后，导出函数或内部结构可能会变，届时需要重新检查是否还兼容。
+QQ 更新后文件名单可能会变。如果换版本后提示缺少某个 DLL，去 QQ 新版的 `QQScreenShot\BinRelease-x64` 里找同名文件补上即可。
 
 ## 构建
+
+仓库里已经附带构建好的 `OpenCa.dll` 和 `OpenQQScreenshot.exe`。只有改了 `src/` 里的源码，或者换了 QQ 版本，才需要重新构建。
 
 需要：
 
@@ -131,4 +140,4 @@ src\build.bat
 
 ## 免责声明
 
-本项目与腾讯无关。QQ 及 QQ 截图相关的程序和资源版权归腾讯所有，本仓库不分发这些文件，仅供学习和个人使用。
+本项目与腾讯无关，未经腾讯授权或认可。本仓库附带的 QQ 截图程序、DLL 和界面资源（`BinRelease-x64/` 中除 `OpenCa.dll`、`OpenQQScreenshot.exe` 以外的文件，以及 `*.rdb`、`*.tpc`）版权归腾讯所有，仅供学习和个人使用，请勿用于商业用途。如果权利人认为不妥，请提 Issue 联系，我们会删除。

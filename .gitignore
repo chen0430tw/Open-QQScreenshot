@@ -1,10 +1,9 @@
-# QQ / Tencent binaries and resources (not redistributed)
-BinRelease-x64/
-*.rdb
-*.tpc
+# runtime log
+*.log
 
 # build intermediates
 src/*.obj
 src/*.exp
 src/*.lib
-*.log
+BinRelease-x64/OpenCa.exp
+BinRelease-x64/OpenCa.lib
